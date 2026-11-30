@@ -12,6 +12,9 @@ ROOT = Pathname.new(__dir__).join("..").realpath
 REQUIRED_FILES = %w[
   .github/dependabot.yml
   .github/workflows/community-files.yml
+  .github/workflows/cla.yml
+  cla/v2/agreement.md
+  cla/v2/privacy.md
   CODEOWNERS
   CODE_OF_CONDUCT.md
   FUNDING.yml
