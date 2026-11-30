@@ -36,6 +36,7 @@ EXPECTED_PROFILE_VALUES = [
 
 FORBIDDEN_PERSONAL_BRANDING = [
   "Copyright (c) 2025-2026, Jared Cook",
+  "Copyright (c) 2025-2026, Jared W. Cook",
   "github.com/jcook3701/.github",
   "jcook3701+github-conduct-report@gmail.com",
   "jcook3701+security-vulnerability@gmail.com"
