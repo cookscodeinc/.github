@@ -25,6 +25,13 @@ The verification container runs without network access and mounts the repository
 
 Dependabot configuration is repository-specific. Other Cook's Code, Inc. repositories must keep their own `.github/dependabot.yml` files for the package ecosystems they use.
 
+## Contributor License Agreement
+
+Every Cook's Code, Inc. repository follows the company CLA v2 standard.
+Contributors must accept the agreement for the repository receiving the contribution.
+For this repository, read the [agreement](cla/v2/agreement.md) and [privacy policy](cla/v2/privacy.md).
+When prompted, post the exact signing statement from the agreement.
+
 ## License
 
 Copyright (c) 2026, Cook's Code, Inc.
