@@ -19,7 +19,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Cook's Code, Inc.
-    url: https://cookscodeinc.github.io/
+    url: https://www.cookscodeinc.com/
     about: Visit the Cook's Code, Inc. website.
   - name: Report a Security Vulnerability
     url: https://github.com/cookscodeinc/.github/blob/main/SECURITY.md

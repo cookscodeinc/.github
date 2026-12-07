@@ -8,7 +8,7 @@ We build practical, maintainable software and open-source tools that make projec
 
 ## Connect
 
-- [Website](https://cookscodeinc.github.io/)
+- [Website](https://www.cookscodeinc.com/)
 - [Email](mailto:cookscodeinc+github@gmail.com)
 - [X](https://x.com/cookscodeinc)
 - [Instagram](https://www.instagram.com/)
