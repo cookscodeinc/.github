@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 ---
-# Forgejo-native quality check on the isolated local CI runner.
-# The job reaches only the local Forgejo relay and, for package installs, the
-# allowlisted CI package proxy (PyPI, npm, RubyGems). Uses only the automatic
-# read-only job token. Dependencies install exactly as in the GitHub workflow.
+# Forgejo-native quality check on the isolated local CI runner (the standard workflow, design section 10).
+# The job reaches only the local Forgejo relay and, for package installs, the allowlisted CI package proxy
+# (official package archives only, over https). Uses only the automatic read-only job token.
+# Repository-specific steps live behind two Makefile targets: `make CI=1 install` and `make CI=1 test`.
 name: "native-quality"
 
 on:
@@ -20,7 +20,7 @@ jobs:
   quality:
     runs-on: "cookscodeinc-native-ci-bootstrap"
     container:
-      image: "cookscodeinc/ci-python311:8b75d80eb53e-jq171-node24-ruby33"
+      image: "cookscodeinc/ci-python311:8b75d80eb53e-jq171-node24-ruby33-rust1100-actionlint1712-hadolint2151-gitcliff2142"
     timeout-minutes: 30
     steps:
       - name: "Confirm the job has no internet access"
@@ -55,30 +55,27 @@ jobs:
           git checkout -q --detach FETCH_HEAD
           git log -1 --format='checked out %H'
 
-      - name: "Install dependencies through the package proxy, then run the checks"
+      - name: "Install dependencies through the package proxy, then run the tests"
         working-directory: "src"
         env:
           HTTPS_PROXY: "http://192.168.253.65:3128"
           HTTP_PROXY: "http://192.168.253.65:3128"
+          https_proxy: "http://192.168.253.65:3128"
+          http_proxy: "http://192.168.253.65:3128"
           NO_PROXY: "localhost,127.0.0.1,::1,192.168.253.65"
           no_proxy: "localhost,127.0.0.1,::1,192.168.253.65"
           NODE_USE_ENV_PROXY: "1"
           PIP_DISABLE_PIP_VERSION_CHECK: "1"
-          BUNDLE_PATH: "vendor/bundle"
-          npm_config_fund: "false"
-          npm_config_audit: "false"
+          DEBIAN_FRONTEND: "noninteractive"
         run: |
           set -euo pipefail
-          # Job containers run as root, but test suites may refuse root-only paths.
-          # Run as a throwaway unprivileged account, exactly like a developer workstation.
+          # install runs as root, like a provisioning step: it may add system packages from the signed apt
+          # archives (https only) as well as language packages.
+          make CI=1 install
+          # The tests run as a throwaway unprivileged account, exactly like a developer workstation.
           useradd --create-home --uid 10001 --shell /bin/bash ci
           chown -R ci:ci .
-          as_ci() {
-            runuser -u ci -- env HOME=/home/ci PATH="$PATH" PWD="$PWD" \
-              HTTPS_PROXY="$HTTPS_PROXY" HTTP_PROXY="$HTTP_PROXY" NO_PROXY="$NO_PROXY" no_proxy="$no_proxy" NODE_USE_ENV_PROXY=1 \
-              PIP_DISABLE_PIP_VERSION_CHECK=1 BUNDLE_PATH="$BUNDLE_PATH" \
-              npm_config_fund=false npm_config_audit=false "$@"
-          }
-          as_ci python3 -m venv /home/ci/venv
-          as_ci /home/ci/venv/bin/pip install 'actionlint-py~=1.7.12.0'
-          as_ci env PATH="/home/ci/venv/bin:$PATH" bash scripts/verify.sh
+          runuser -u ci -- env HOME=/home/ci PATH="$PATH" PWD="$PWD" \
+            HTTPS_PROXY="$HTTPS_PROXY" HTTP_PROXY="$HTTP_PROXY" https_proxy="$https_proxy" http_proxy="$http_proxy" \
+            NO_PROXY="$NO_PROXY" no_proxy="$no_proxy" NODE_USE_ENV_PROXY=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
+            make CI=1 test
