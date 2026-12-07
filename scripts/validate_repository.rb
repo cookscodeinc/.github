@@ -31,7 +31,7 @@ REQUIRED_FILES = %w[
 
 EXPECTED_PROFILE_VALUES = [
   "Cook's Code, Inc.",
-  "https://cookscodeinc.github.io/",
+  "https://www.cookscodeinc.com/",
   "cookscodeinc+github@gmail.com",
   "https://x.com/cookscodeinc",
   "https://www.instagram.com/"
